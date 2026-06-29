@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+ARCH=$(uname -m)
+
+case "$OS" in
+  darwin)
+    case "$ARCH" in
+      arm64)           exec "$DIR/cmk.darwin.arm64" "$@" ;;
+      x86_64|amd64)   exec "$DIR/cmk.darwin.x86-64" "$@" ;;
+      *) echo "Unsupported macOS arch: $ARCH" >&2; exit 1 ;;
+    esac
+    ;;
+  linux)
+    case "$ARCH" in
+      aarch64|arm64)   exec "$DIR/cmk.linux.arm64" "$@" ;;
+      x86_64|amd64)    exec "$DIR/cmk.linux.x86-64" "$@" ;;
+      *) echo "Unsupported Linux arch: $ARCH" >&2; exit 1 ;;
+    esac
+    ;;
+  *)
+    echo "Unsupported OS: $OS (use cmk.windows.x86-64.exe on Windows)" >&2
+    exit 1
+    ;;
+esac
